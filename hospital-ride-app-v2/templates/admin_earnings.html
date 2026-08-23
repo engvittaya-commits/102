@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}รายได้คนขับ{% endblock %}
+{% block container_class %}container-wide{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+  <h2 style="margin:0;">สรุปรายได้คนขับ</h2>
+  <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline btn-sm">← แดชบอร์ด</a>
+</div>
+
+<div class="card">
+  {% if earnings %}
+    {% for e in earnings %}
+      <div class="list-row">
+        <div>
+          <div style="font-weight:600;">{{ e.driver.full_name }}</div>
+          <div class="muted">{{ e.driver.phone }} · {{ e.trip_count }} เที่ยวที่ชำระเงินแล้ว</div>
+        </div>
+        <div style="font-weight:700;color:var(--teal-700);font-size:18px;">
+          {{ e.total }} บาท
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">ยังไม่มีคนขับในระบบ</div>
+  {% endif %}
+</div>
+<p class="muted">ตัวเลขนับเฉพาะงานที่ผู้ป่วยชำระเงินแล้วเท่านั้น</p>
+{% endblock %}

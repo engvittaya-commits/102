@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}แชท — คำขอ #{{ booking.id }}{% endblock %}
+{% block content %}
+<meta http-equiv="refresh" content="5">
+
+<div class="card">
+  <a href="{{ url_for('booking_detail', booking_id=booking.id) }}" class="muted">← กลับไปหน้ารายละเอียด</a>
+  <h2 style="margin:10px 0 4px;">แชท — คำขอ #{{ booking.id }}</h2>
+  <p class="muted">
+    {% if current_user.id == booking.patient_id %}
+      คุยกับคนขับ: {{ booking.driver.full_name }}
+    {% else %}
+      คุยกับผู้ป่วย: {{ booking.patient.full_name }}
+    {% endif %}
+    · หน้านี้รีเฟรชอัตโนมัติทุก 5 วินาที
+  </p>
+</div>
+
+<div class="card">
+  {% if messages %}
+    {% for m in messages %}
+      <div style="margin-bottom:14px;">
+        <div style="font-weight:600;font-size:13.5px;color:var(--teal-700);">
+          {{ m.sender.full_name }}
+          <span class="muted" style="font-weight:400;">· {{ m.created_at.strftime('%H:%M') }}</span>
+        </div>
+        <div>{{ m.content }}</div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="muted">ยังไม่มีข้อความ เริ่มทักได้เลย</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <form method="post">
+    <textarea name="content" placeholder="พิมพ์ข้อความ..." required style="min-height:60px;"></textarea>
+    <button type="submit" class="btn btn-primary" style="margin-top:12px;">ส่งข้อความ</button>
+  </form>
+</div>
+{% endblock %}

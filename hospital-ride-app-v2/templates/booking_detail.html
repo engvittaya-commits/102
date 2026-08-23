@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}รายละเอียดคำขอ #{{ booking.id }}{% endblock %}
+{% block content %}
+
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+    <div>
+      <h2 style="margin:0 0 6px;">{{ booking.hospital_name }}</h2>
+      <div class="muted">คำขอ #{{ booking.id }} · นัด {{ booking.scheduled_time.strftime('%d/%m/%Y %H:%M') }}</div>
+    </div>
+    <span class="badge badge-{{ booking.status }}">{{ STATUS_LABELS[booking.status] }}</span>
+  </div>
+
+  <div class="grid-2" style="margin-top:20px;">
+    <div>
+      <div class="section-title">จุดรับ</div>
+      <div>{{ booking.pickup_address }}</div>
+    </div>
+    <div>
+      <div class="section-title">ปลายทาง</div>
+      <div>{{ booking.destination_address }}</div>
+    </div>
+  </div>
+
+  {% if booking.notes %}
+    <div style="margin-top:16px;">
+      <div class="section-title">หมายเหตุ</div>
+      <div>{{ booking.notes }}</div>
+    </div>
+  {% endif %}
+
+  <div class="grid-2" style="margin-top:16px;">
+    <div>
+      <div class="section-title">ระยะทาง</div>
+      <div>~{{ booking.distance_km }} กม.</div>
+    </div>
+    <div>
+      <div class="section-title">ค่าโดยสารโดยประมาณ</div>
+      <div>{{ booking.estimated_fare }} บาท</div>
+    </div>
+  </div>
+
+  {% if booking.driver %}
+    <div style="margin-top:16px;">
+      <div class="section-title">คนขับ</div>
+      <div>{{ booking.driver.full_name }}
+        {% if booking.driver.driver_profile %}
+          · {{ booking.driver.driver_profile.vehicle_type }} ทะเบียน {{ booking.driver.driver_profile.vehicle_plate }}
+          · ⭐ {{ booking.driver.driver_profile.rating_avg }}
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="section-title">ความคืบหน้า</div>
+  <ul class="timeline">
+    {% for step in timeline %}
+      <li class="{{ 'done' if step.done else '' }} {{ 'current' if step.current else '' }}">
+        <div class="t-label">{{ step.label }}</div>
+        {% if step.log %}<div class="t-time">{{ step.log.created_at.strftime('%d/%m/%Y %H:%M') }}</div>{% endif %}
+      </li>
+    {% endfor %}
+    {% if booking.status == 'cancelled' %}
+      <li class="current">
+        <div class="t-label">ยกเลิกแล้ว</div>
+      </li>
+    {% endif %}
+  </ul>
+</div>
+
+<div class="card">
+  <div class="section-title">การชำระเงิน</div>
+  {% if booking.payment %}
+    <p>สถานะ:
+      {% if booking.payment.status == 'paid' %}
+        <span class="badge badge-completed">ชำระแล้ว</span>
+      {% else %}
+        <span class="badge badge-pending">ยังไม่ชำระ</span>
+      {% endif %}
+      · {{ booking.payment.amount }} บาท
+    </p>
+    {% if current_user.id == booking.patient_id and booking.payment.status == 'unpaid' %}
+      <a href="{{ url_for('pay_booking', booking_id=booking.id) }}" class="btn btn-amber">ชำระเงิน</a>
+    {% endif %}
+  {% else %}
+    <p class="muted">จะเปิดให้ชำระเงินหลังมีคนขับรับงานแล้ว</p>
+  {% endif %}
+</div>
+
+<div class="card" style="display:flex;gap:12px;flex-wrap:wrap;">
+  {% if current_user.role == 'driver' and current_user.id == booking.driver_id and booking.status in ['matched','en_route','arrived'] %}
+    <form method="post" action="{{ url_for('update_status', booking_id=booking.id) }}">
+      {% set next_label = {'matched':'เริ่มออกเดินทาง','en_route':'ถึงโรงพยาบาลแล้ว','arrived':'จบงาน'} %}
+      <button type="submit" class="btn btn-primary">{{ next_label[booking.status] }}</button>
+    </form>
+  {% endif %}
+
+  {% if booking.status not in ['pending','cancelled'] %}
+    <a href="{{ url_for('booking_chat', booking_id=booking.id) }}" class="btn btn-outline">💬 แชท</a>
+  {% endif %}
+
+  {% if booking.status == 'completed' and current_user.id == booking.patient_id and not booking.review %}
+    <a href="{{ url_for('review_booking', booking_id=booking.id) }}" class="btn btn-outline">ให้คะแนนคนขับ</a>
+  {% endif %}
+
+  {% if current_user.id in [booking.patient_id, booking.driver_id] and booking.status not in ['completed','cancelled'] %}
+    <form method="post" action="{{ url_for('cancel_booking', booking_id=booking.id) }}"
+          onsubmit="return confirm('ยืนยันยกเลิกคำขอนี้?');">
+      <button type="submit" class="btn btn-danger">ยกเลิกคำขอ</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

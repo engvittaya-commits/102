@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}ให้คะแนน{% endblock %}
+{% block content %}
+<div class="card" style="max-width:440px;margin:0 auto;">
+  <h2>ให้คะแนนคนขับ</h2>
+  <p class="muted">{{ booking.driver.full_name }} · คำขอ #{{ booking.id }}</p>
+  <form method="post">
+    <label>คะแนน (1-5)</label>
+    <select name="rating" required>
+      <option value="5">5 - ดีเยี่ยม</option>
+      <option value="4">4 - ดี</option>
+      <option value="3">3 - ปานกลาง</option>
+      <option value="2">2 - พอใช้</option>
+      <option value="1">1 - ควรปรับปรุง</option>
+    </select>
+    <label>ความคิดเห็นเพิ่มเติม</label>
+    <textarea name="comment" placeholder="เช่น คนขับตรงเวลา ดูแลผู้ป่วยดีมาก"></textarea>
+    <button type="submit" class="btn btn-primary btn-block" style="margin-top:20px;">ส่งรีวิว</button>
+  </form>
+</div>
+{% endblock %}

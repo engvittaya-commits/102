@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}พาไปหาหมอ{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="topbar">
+    <a href="{{ url_for('index') }}" class="brand"><span class="dot"></span> พาไปหาหมอ</a>
+    <div class="nav-links">
+      {% if current_user.is_authenticated %}
+        <span class="tag-role">
+          {% if current_user.role == 'patient' %}ผู้ป่วย/ญาติ
+          {% elif current_user.role == 'driver' %}คนขับ
+          {% else %}แอดมิน{% endif %}
+        </span>
+        <span>สวัสดีคุณ {{ current_user.full_name }}</span>
+        <a href="{{ url_for('logout') }}">ออกจากระบบ</a>
+      {% else %}
+        <a href="{{ url_for('login') }}">เข้าสู่ระบบ</a>
+        <a href="{{ url_for('register') }}" class="btn btn-amber btn-sm">สมัครสมาชิก</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="{% block container_class %}container{% endblock %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>

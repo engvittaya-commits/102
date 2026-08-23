@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}แดชบอร์ดแอดมิน{% endblock %}
+{% block container_class %}container-wide{% endblock %}
+{% block content %}
+
+<div style="display:flex;justify-content:flex-end;gap:10px;margin-bottom:6px;">
+  <a href="{{ url_for('admin_users') }}" class="btn btn-outline btn-sm">ดูผู้ใช้ทั้งหมด</a>
+  <a href="{{ url_for('admin_earnings') }}" class="btn btn-outline btn-sm">ดูรายได้คนขับ</a>
+</div>
+
+<div class="card">
+  <div class="section-title">คนขับที่รอการยืนยันตัวตน</div>
+  {% if pending_drivers %}
+    {% for p in pending_drivers %}
+      <div class="list-row">
+        <div>
+          <div style="font-weight:600;">{{ p.user.full_name }} · {{ p.user.phone }}</div>
+          <div class="muted">{{ p.vehicle_type }} ทะเบียน {{ p.vehicle_plate }} · ใบขับขี่ {{ p.license_number }}</div>
+        </div>
+        <form method="post" action="{{ url_for('verify_driver', profile_id=p.id) }}">
+          <button type="submit" class="btn btn-primary btn-sm">ยืนยันตัวตน</button>
+        </form>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="muted">ไม่มีรายการรอตรวจสอบ</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="section-title">คำขอล่าสุด</div>
+  {% if all_bookings %}
+    {% for b in all_bookings %}
+      <div class="list-row">
+        <div>
+          <div style="font-weight:600;">#{{ b.id }} {{ b.hospital_name }}</div>
+          <div class="muted">ผู้ป่วย: {{ b.patient.full_name }}
+            {% if b.driver %} · คนขับ: {{ b.driver.full_name }}{% endif %}
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <span class="badge badge-{{ b.status }}">{{ STATUS_LABELS[b.status] }}</span><br>
+          <a href="{{ url_for('booking_detail', booking_id=b.id) }}" class="muted">ดูรายละเอียด →</a>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="muted">ยังไม่มีคำขอในระบบ</p>
+  {% endif %}
+</div>
+{% endblock %}

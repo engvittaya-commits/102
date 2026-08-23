@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}คำขอของฉัน{% endblock %}
+{% block container_class %}container-wide{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+  <h2 style="margin:0;">คำขอของฉัน</h2>
+  <a href="{{ url_for('new_booking') }}" class="btn btn-amber">+ สร้างคำขอใหม่</a>
+</div>
+
+<div class="card">
+  {% if bookings %}
+    {% for b in bookings %}
+      <div class="list-row">
+        <div>
+          <div style="font-weight:600;">{{ b.hospital_name }}</div>
+          <div class="muted">จาก {{ b.pickup_address }} · นัด {{ b.scheduled_time.strftime('%d/%m/%Y %H:%M') }}</div>
+        </div>
+        <div style="text-align:right;">
+          <span class="badge badge-{{ b.status }}">{{ STATUS_LABELS[b.status] }}</span><br>
+          <a href="{{ url_for('booking_detail', booking_id=b.id) }}" class="muted">ดูรายละเอียด →</a>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">
+      ยังไม่มีคำขอ กดปุ่ม “สร้างคำขอใหม่” เพื่อเริ่มหาคนพาไปโรงพยาบาล
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}ผู้ใช้ทั้งหมด{% endblock %}
+{% block container_class %}container-wide{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+  <h2 style="margin:0;">ผู้ใช้ทั้งหมด</h2>
+  <div style="display:flex;gap:10px;">
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline btn-sm">← แดชบอร์ด</a>
+    <a href="{{ url_for('admin_earnings') }}" class="btn btn-outline btn-sm">ดูรายได้คนขับ</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title">ผู้ป่วย/ญาติ ({{ patients|length }} คน)</div>
+  {% if patients %}
+    {% for p in patients %}
+      <div class="list-row">
+        <div>
+          <div style="font-weight:600;">{{ p.full_name }}</div>
+          <div class="muted">{{ p.phone }}{% if p.email %} · {{ p.email }}{% endif %}</div>
+        </div>
+        <div class="muted">สมัครเมื่อ {{ p.created_at.strftime('%d/%m/%Y') }}</div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="muted">ยังไม่มีผู้ป่วยสมัครสมาชิก</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="section-title">คนขับ ({{ drivers|length }} คน)</div>
+  {% if drivers %}
+    {% for d in drivers %}
+      <div class="list-row">
+        <div>
+          <div style="font-weight:600;">{{ d.full_name }}</div>
+          <div class="muted">
+            {{ d.phone }}
+            {% if d.driver_profile %}
+              · {{ d.driver_profile.vehicle_type }} ทะเบียน {{ d.driver_profile.vehicle_plate }}
+              · ⭐ {{ d.driver_profile.rating_avg }}
+            {% endif %}
+          </div>
+        </div>
+        <div>
+          {% if d.driver_profile and d.driver_profile.is_verified %}
+            <span class="badge badge-completed">ยืนยันแล้ว</span>
+          {% else %}
+            <span class="badge badge-pending">รอยืนยัน</span>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="muted">ยังไม่มีคนขับสมัครสมาชิก</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}เข้าสู่ระบบ{% endblock %}
+{% block content %}
+<div class="card" style="max-width:420px;margin:0 auto;">
+  <h2>เข้าสู่ระบบ</h2>
+  <form method="post">
+    <label>เบอร์โทรศัพท์</label>
+    <input type="tel" name="phone" required autofocus>
+    <label>รหัสผ่าน</label>
+    <input type="password" name="password" required>
+    <button type="submit" class="btn btn-primary btn-block" style="margin-top:22px;">เข้าสู่ระบบ</button>
+  </form>
+  <p class="muted" style="margin-top:14px;">ยังไม่มีบัญชี? <a href="{{ url_for('register') }}">สมัครสมาชิก</a></p>
+  <p class="muted" style="margin-top:6px;">บัญชีแอดมินทดสอบ: 0000000000 / admin1234</p>
+</div>
+{% endblock %}

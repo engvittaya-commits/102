@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}แดชบอร์ดคนขับ{% endblock %}
+{% block container_class %}container-wide{% endblock %}
+{% block content %}
+
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <div>
+      <h2 style="margin:0 0 4px;">สถานะบัญชี</h2>
+      {% if profile.is_verified %}
+        <span class="badge badge-completed">ยืนยันตัวตนแล้ว</span>
+      {% else %}
+        <span class="badge badge-pending">รอแอดมินยืนยันตัวตน</span>
+      {% endif %}
+      <span class="muted">· คะแนนเฉลี่ย {{ profile.rating_avg }} ⭐ ({{ profile.rating_count }} รีวิว)</span>
+    </div>
+    <form method="post" action="{{ url_for('toggle_availability') }}">
+      <button type="submit" class="btn {{ 'btn-primary' if not profile.is_available else 'btn-outline' }}">
+        {{ 'ออนไลน์รับงาน' if not profile.is_available else 'ออฟไลน์' }}
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title">งานของฉันที่กำลังดำเนินการ</div>
+  {% if my_jobs %}
+    {% for b in my_jobs %}
+      <div class="list-row">
+        <div>
+          <div style="font-weight:600;">{{ b.hospital_name }}</div>
+          <div class="muted">รับที่ {{ b.pickup_address }} · นัด {{ b.scheduled_time.strftime('%d/%m/%Y %H:%M') }}</div>
+        </div>
+        <div style="text-align:right;">
+          <span class="badge badge-{{ b.status }}">{{ STATUS_LABELS[b.status] }}</span><br>
+          <a href="{{ url_for('booking_detail', booking_id=b.id) }}" class="muted">ดูรายละเอียด →</a>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="muted">ยังไม่มีงานที่กำลังดำเนินการ</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="section-title">งานที่รอคนขับ</div>
+  {% if not profile.is_verified %}
+    <p class="muted">บัญชีของคุณยังไม่ได้รับการยืนยัน จะยังไม่สามารถรับงานได้จนกว่าแอดมินจะตรวจสอบ</p>
+  {% elif available_jobs %}
+    {% for b in available_jobs %}
+      <div class="list-row">
+        <div>
+          <div style="font-weight:600;">{{ b.hospital_name }}</div>
+          <div class="muted">รับที่ {{ b.pickup_address }} · นัด {{ b.scheduled_time.strftime('%d/%m/%Y %H:%M') }} · ~{{ b.distance_km }} กม.</div>
+          {% if b.notes %}<div class="muted">หมายเหตุ: {{ b.notes }}</div>{% endif %}
+        </div>
+        <div style="text-align:right;">
+          <div style="font-weight:600;color:var(--teal-700);">~{{ b.estimated_fare }} บาท</div>
+          <form method="post" action="{{ url_for('accept_booking', booking_id=b.id) }}">
+            <button type="submit" class="btn btn-amber btn-sm" {{ 'disabled' if not profile.is_available else '' }}>รับงานนี้</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+    {% if not profile.is_available %}
+      <p class="muted" style="margin-top:10px;">กด “ออนไลน์รับงาน” ด้านบนก่อนเพื่อรับงานเหล่านี้</p>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">ตอนนี้ยังไม่มีคำขอที่รอคนขับ</div>
+  {% endif %}
+</div>
+{% endblock %}

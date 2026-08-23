@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}ชำระเงิน{% endblock %}
+{% block content %}
+<div class="card" style="max-width:440px;margin:0 auto;text-align:center;">
+  <h2>ชำระค่าโดยสาร</h2>
+  <p class="muted">คำขอ #{{ booking.id }} · {{ booking.hospital_name }}</p>
+  <div style="font-size:36px;font-weight:700;color:var(--teal-700);margin:20px 0;">
+    {{ payment.amount }} บาท
+  </div>
+
+  <div class="card" style="background:var(--mint-50);text-align:left;">
+    <p class="muted" style="margin:0;">
+      โหมดนี้เป็นการจำลองการชำระเงินสำหรับทดสอบระบบ ในระบบจริงจุดนี้จะเชื่อมต่อกับผู้ให้บริการชำระเงิน
+      เช่น PromptPay QR หรือบัตรเครดิต/เดบิตผ่าน Omise / 2C2P
+    </p>
+  </div>
+
+  <form method="post">
+    <button type="submit" class="btn btn-amber btn-block" style="margin-top:10px;">
+      ยืนยันการชำระเงิน (จำลอง)
+    </button>
+  </form>
+  <a href="{{ url_for('booking_detail', booking_id=booking.id) }}" class="muted" style="display:block;margin-top:14px;">← กลับไปหน้ารายละเอียด</a>
+</div>
+{% endblock %}

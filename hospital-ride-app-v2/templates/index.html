@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}พาไปหาหมอ — จัดหาคนพาผู้ป่วยไปโรงพยาบาล{% endblock %}
+{% block content %}
+<div class="hero">
+  <h1>ไม่มีใครพาไปหาหมอ<br>ให้เราช่วยจัดหาคนพาไป</h1>
+  <p>บริการจับคู่ผู้ป่วยหรือญาติ กับคนขับที่ผ่านการยืนยันตัวตน สำหรับเดินทางไป-กลับโรงพยาบาลอย่างปลอดภัยและติดตามได้ทุกขั้นตอน</p>
+  <div class="hero-actions">
+    <a href="{{ url_for('register') }}?role=patient" class="btn btn-amber">ต้องการคนพาไปโรงพยาบาล</a>
+    <a href="{{ url_for('register') }}?role=driver" class="btn btn-outline">สมัครเป็นคนขับ</a>
+  </div>
+
+  <div class="route-strip">
+    <span class="pt"></span><span class="ln"></span>
+    <span class="pt"></span><span class="ln"></span>
+    <span class="pt end"></span>
+  </div>
+  <p class="muted">บ้านผู้ป่วย → รับ-ส่งตามเวลานัด → ถึงโรงพยาบาลอย่างปลอดภัย</p>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>สำหรับผู้ป่วย/ญาติ</h3>
+    <p class="muted">สร้างคำขอระบุจุดรับ-โรงพยาบาลและเวลานัด ระบบจะจับคู่คนขับที่ว่างให้ ติดตามสถานะได้แบบเรียลไทม์ พร้อมชำระเงินและให้คะแนนหลังจบงาน</p>
+  </div>
+  <div class="card">
+    <h3>สำหรับคนขับ/อาสาสมัคร</h3>
+    <p class="muted">สมัครพร้อมแนบข้อมูลรถและใบขับขี่ รอแอดมินยืนยันตัวตน จากนั้นออนไลน์เพื่อเลือกรับงานที่สะดวก และรับค่าตอบแทนตามระยะทาง</p>
+  </div>
+</div>
+{% endblock %}

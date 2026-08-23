@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}สมัครสมาชิก{% endblock %}
+{% block container_class %}container{% endblock %}
+{% block content %}
+<div class="card" style="max-width:480px;margin:0 auto;">
+  <h2>สมัครสมาชิก</h2>
+  <form method="post" id="regForm">
+    <label>ประเภทผู้ใช้</label>
+    <select name="role" id="roleSelect" required>
+      <option value="patient">ผู้ป่วย / ญาติ</option>
+      <option value="driver">คนขับ / อาสาสมัคร</option>
+    </select>
+
+    <label>ชื่อ-นามสกุล</label>
+    <input type="text" name="full_name" required>
+
+    <label>เบอร์โทรศัพท์ (ใช้เข้าสู่ระบบ)</label>
+    <input type="tel" name="phone" required>
+
+    <label>อีเมล (ไม่บังคับ)</label>
+    <input type="email" name="email">
+
+    <label>รหัสผ่าน</label>
+    <input type="password" name="password" required minlength="6">
+
+    <div id="driverFields" style="display:none;">
+      <div class="section-title" style="margin-top:20px;">ข้อมูลรถ (สำหรับคนขับ)</div>
+      <label>ประเภทรถ</label>
+      <input type="text" name="vehicle_type" placeholder="เช่น รถเก๋ง, รถตู้">
+      <label>ทะเบียนรถ</label>
+      <input type="text" name="vehicle_plate">
+      <label>เลขที่ใบขับขี่</label>
+      <input type="text" name="license_number">
+      <p class="muted">บัญชีคนขับต้องรอแอดมินตรวจสอบและยืนยันตัวตนก่อนจึงจะเริ่มรับงานได้</p>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block" style="margin-top:22px;">สมัครสมาชิก</button>
+  </form>
+  <p class="muted" style="margin-top:14px;">มีบัญชีอยู่แล้ว? <a href="{{ url_for('login') }}">เข้าสู่ระบบ</a></p>
+</div>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const preselect = params.get('role');
+  const roleSelect = document.getElementById('roleSelect');
+  const driverFields = document.getElementById('driverFields');
+
+  function syncDriverFields(){
+    driverFields.style.display = roleSelect.value === 'driver' ? 'block' : 'none';
+  }
+  if (preselect === 'driver' || preselect === 'patient') { roleSelect.value = preselect; }
+  syncDriverFields();
+  roleSelect.addEventListener('change', syncDriverFields);
+</script>
+{% endblock %}
